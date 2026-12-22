@@ -10,5 +10,5 @@ def choose_dichromacy_type():
     print("1. Protanopia")
     print("2. Deuteranopia")
     print("3. Tritanopia")
-    dtype = input("Input type within range (1-3): ")
+    dtype = int(input("Input type within range (1-3): "))
     return dtype

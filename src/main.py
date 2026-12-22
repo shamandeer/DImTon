@@ -1,7 +1,7 @@
 # The main program
 from pathlib import Path
 from PIL import Image
-import proc, helper
+import proc, helper, sim
 
 
 def main():
@@ -9,26 +9,34 @@ def main():
     in_path = Path('input')
     out_path = Path('output')
     fname = helper.input_file_name()
-    # dtype = helper.choose_dichromacy_type()
     in_path = in_path / fname
-
-    # preprocess accordingly in proc.py
     try:
-        src_img = Image.open(in_path)
+        src_img = Image.open(in_path).convert("RGB")
     except Exception:
         print("Unable to open the file. Make sure the path and/or filetype is correct")
         return
 
-    norm_mat = proc.normalize_image(src_img)
-    print(norm_mat)
-    lin_mat = proc.linearize_rgb_matrix(norm_mat)
-    print(lin_mat)
+    dcode = helper.choose_dichromacy_type()
+    if (dcode < 1 or dcode > 3):
+        print("Invalid range")
+        return
 
+    # preprocess accordingly in proc.py
+    norm_mat = proc.normalize_image(src_img)
+    lin_mat = proc.linearize_rgb_matrix(norm_mat)
+    src_img.close()
 
     # simulate using sim.py
-    # output using proc.py
+    lsim_mat = sim.get_sim_matrix(lin_mat, dcode)
+
+    # output simulation image
+    ssim_mat = proc.delinearize_rgb_matrix(lsim_mat)
+    sim_mat = proc.denormalize_image(ssim_mat)
+    sim_img = Image.fromarray(sim_mat)
+    sim_img.save(out_path / ('sim_' + fname))
+
     # daltonize using dalton.py
-    # output using proc.py
+    # output daltonized image
 
 
 if __name__ == '__main__':
