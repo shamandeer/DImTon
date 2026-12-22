@@ -1,7 +1,7 @@
 # The main program
 from pathlib import Path
 from PIL import Image
-import proc, helper, sim
+import proc, helper, sim, dalton
 
 
 def main():
@@ -36,8 +36,15 @@ def main():
     sim_img.save(out_path / ('sim_' + fname))
 
     # daltonize using dalton.py
-    # output daltonized image
+    e = lin_mat - lsim_mat
+    e_shift = dalton.shift_error(e, dcode)
+    ldal_mat = lin_mat + e_shift
 
+    # output daltonized image
+    sdal_mat = proc.delinearize_rgb_matrix(ldal_mat)
+    dal_mat = proc.denormalize_image(sdal_mat)
+    dal_img = Image.fromarray(dal_mat)
+    dal_img.save(out_path / ('corrected_' + fname))
 
 if __name__ == '__main__':
     main()
